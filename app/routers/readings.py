@@ -2,12 +2,27 @@ from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, status
 
-from app.schemas import ReadingCreate, Reading
+from app.schemas import ReadingCreate, Reading, ReadingStats
 
 
 router = APIRouter(prefix="/readings", tags=["readings"])
 
 readings : list[Reading] = []
+
+@router.get("/stats", response_model=ReadingStats)
+def get_stat(sensor_id: str ):
+   values = [r.value for r in readings if r.sensor_id == sensor_id]
+
+   if not values:
+       raise HTTPException(status_code= 404, detail="No reading found for this sensor")
+
+   return ReadingStats(
+       sensor_id=sensor_id,
+       count=len(values),
+       min=min(values),
+       max=max(values),
+       avg=round(sum(values)/len(values),2)
+   )
 
 @router.post("", response_model=Reading, status_code= status.HTTP_201_CREATED)
 def create_reading(body: ReadingCreate):
@@ -52,4 +67,8 @@ def updated_reading(body: ReadingCreate,reading_id: int):
             readings[i] = Reading(id=r.id, created_at= r.created_at, **body.model_dump())
 
     raise HTTPException(status_code=404, detail="reading not found")
+
+
+        
+
 

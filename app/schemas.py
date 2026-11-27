@@ -11,3 +11,10 @@ class ReadingCreate(BaseModel):
 class Reading(ReadingCreate):
     id: int
     created_at: datetime
+
+class ReadingStats(BaseModel):
+    sensor_id: str
+    count: int
+    min: float
+    max: float
+    avg: float
