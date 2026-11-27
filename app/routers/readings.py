@@ -37,3 +37,19 @@ def get_reading(reading_id: int):
             return r
     raise HTTPException(status_code=404, detail="Reading not found")
 
+@router.delete("/{reading_id}", status_code= status.HTTP_204_NO_CONTENT)
+def delete_reading(reading_id: int):
+    for r in readings:
+        if r.id == reading_id:
+            readings.remove(r)
+            return
+    raise HTTPException(status_code=404, detail="reading not found")
+
+@router.put("/{reading_id}", response_model=Reading)
+def updated_reading(body: ReadingCreate,reading_id: int):
+    for i,r in enumerate(readings):
+        if r.id == reading_id:
+            readings[i] = Reading(id=r.id, created_at= r.created_at, **body.model_dump())
+
+    raise HTTPException(status_code=404, detail="reading not found")
+
