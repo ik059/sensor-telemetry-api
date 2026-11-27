@@ -18,3 +18,22 @@ def create_reading(body: ReadingCreate):
     )
     readings.append(reading)
     return reading;
+
+@router.get("", response_model=list[Reading])
+def get_readings(sensor_id: str | None = None, limit: int = 50):
+    result: list[Reading] = []
+    if sensor_id is None:
+        result = readings
+    else:   
+        for r in readings:
+            if r.sensor_id == sensor_id:
+                result.append(r)
+    return result[:limit]
+
+@router.get("/{reading_id}", response_model=Reading)
+def get_reading(reading_id: int):
+    for r in readings:
+        if r.id == reading_id:
+            return r
+    raise HTTPException(status_code=404, detail="Reading not found")
+
