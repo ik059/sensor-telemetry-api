@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, status, Depends
 from sqlalchemy import select
 
 from app.db import get_db
-from app.schemas import ReadingCreate, Reading, ReadingStats
+from app.schemas import ReadingCreate, Reading, ReadingStats, ReadingUpdate
 from app.models import ReadingModel
 
 
@@ -72,8 +72,7 @@ def delete_reading(reading_id: int, db: Session = Depends(get_db)):
     
 
 @router.put("/{reading_id}", response_model=Reading)
-def updated_reading(body: ReadingCreate,reading_id: int, db: Session = Depends(get_db)):
-    print(reading_id)
+def update_reading(body: ReadingCreate,reading_id: int, db: Session = Depends(get_db)):
     reading = db.get(ReadingModel, reading_id)
     if reading is None:
         raise HTTPException(status_code=404, detail="reading not found")
@@ -81,8 +80,21 @@ def updated_reading(body: ReadingCreate,reading_id: int, db: Session = Depends(g
     reading.value = body.value
     reading.unit = body.unit
     db.commit()
-    db.refresh(reading)
     return reading
+
+@router.patch("/{reading_id}", response_model=Reading )
+def patch_reading(body: ReadingUpdate, reading_id: int, db:Session = Depends(get_db)):
+    reading = db.get(ReadingModel, reading_id)
+    if reading is None:
+        raise HTTPException(status_code=404, detail="reading not found")
+    data = body.model_dump(exclude_unset=True,exclude_none=True)
+    for key, value in data.items():
+        setattr(reading, key, value)
+    db.commit()
+    return reading
+    
+
+
     
 
 

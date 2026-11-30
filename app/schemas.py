@@ -19,3 +19,8 @@ class ReadingStats(BaseModel):
     min: float
     max: float
     avg: float
+
+class ReadingUpdate(BaseModel):
+    sensor_id: str | None = Field(default=None, min_length=1, max_length=50)
+    value: float | None = None
+    unit: Literal["bar", "°C", "rpm"] | None = None
