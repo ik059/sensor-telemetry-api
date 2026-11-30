@@ -1,8 +1,11 @@
 from datetime import datetime
+from sqlalchemy.orm import Session
+from fastapi import APIRouter, HTTPException, status, Depends
 
-from fastapi import APIRouter, HTTPException, status
-
+from app.db import get_db
 from app.schemas import ReadingCreate, Reading, ReadingStats
+from app.models import ReadingModel
+
 
 
 router = APIRouter(prefix="/readings", tags=["readings"])
@@ -25,13 +28,16 @@ def get_stat(sensor_id: str ):
    )
 
 @router.post("", response_model=Reading, status_code= status.HTTP_201_CREATED)
-def create_reading(body: ReadingCreate):
-    reading = Reading(
-        id = len(readings) + 1,
-        created_at = datetime.now(),
-        **body.model_dump(),
+def create_reading(body: ReadingCreate,db: Session = Depends(get_db)):
+    reading = ReadingModel(
+        sensor_id=body.sensor_id,
+        value=body.value,
+        unit=body.unit
     )
-    readings.append(reading)
+    db.add(reading)
+    db.commit()
+    db.refresh(reading)
+    print("Session: ",db)
     return reading;
 
 @router.get("", response_model=list[Reading])
@@ -53,12 +59,15 @@ def get_reading(reading_id: int):
     raise HTTPException(status_code=404, detail="Reading not found")
 
 @router.delete("/{reading_id}", status_code= status.HTTP_204_NO_CONTENT)
-def delete_reading(reading_id: int):
-    for r in readings:
-        if r.id == reading_id:
-            readings.remove(r)
-            return
-    raise HTTPException(status_code=404, detail="reading not found")
+def delete_reading(reading_id: int, db: Session = Depends(get_db)):
+    print(reading_id)
+    reading = db.get(ReadingModel, reading_id)
+    if not reading:
+        raise HTTPException(status_code=404, detail="reading not found")
+    db.delete(reading)
+    db.commit()
+
+    
 
 @router.put("/{reading_id}", response_model=Reading)
 def updated_reading(body: ReadingCreate,reading_id: int):
