@@ -64,7 +64,7 @@ def get_readings(sensor_id: str | None = None, limit: int = 50, offset: int = 0,
 @router.get("/{reading_id}", response_model=Reading)
 def get_reading(reading_id: int, db: Session = Depends(get_db)):
     reading = db.get(ReadingModel, reading_id)
-    if reading in None:
+    if reading is None:
         raise HTTPException(status_code=404, detail="Reading not found")
     return reading
 
