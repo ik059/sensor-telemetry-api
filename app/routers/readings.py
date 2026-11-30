@@ -1,7 +1,6 @@
-from datetime import datetime
 from sqlalchemy.orm import Session
 from fastapi import APIRouter, HTTPException, status, Depends
-from sqlalchemy import select
+from sqlalchemy import select, func
 
 from app.db import get_db
 from app.schemas import ReadingCreate, Reading, ReadingStats, ReadingUpdate
@@ -11,22 +10,30 @@ from app.models import ReadingModel
 
 router = APIRouter(prefix="/readings", tags=["readings"])
 
-readings : list[Reading] = []
 
 @router.get("/stats", response_model=ReadingStats)
-def get_stat(sensor_id: str ):
-   values = [r.value for r in readings if r.sensor_id == sensor_id]
-
-   if not values:
-       raise HTTPException(status_code= 404, detail="No reading found for this sensor")
-
-   return ReadingStats(
-       sensor_id=sensor_id,
-       count=len(values),
-       min=min(values),
-       max=max(values),
-       avg=round(sum(values)/len(values),2)
+def get_stat(sensor_id: str, db: Session = Depends(get_db) ):
+   stmt = select(
+       func.count(ReadingModel.id),
+       func.min(ReadingModel.value),
+       func.max(ReadingModel.value),
+       func.avg(ReadingModel.value)
+       
+   ).where(
+       ReadingModel.sensor_id == sensor_id
    )
+   if stmt is None:
+       raise HTTPException(status_code=404, detail="reading not found")
+   count, low, high, avg = db.execute(stmt).one()
+   stat = ReadingStats(
+       sensor_id=sensor_id,
+       count=count,
+       min=low,
+       max=high,
+       avg=avg
+   )
+   return stat
+
 
 @router.post("", response_model=Reading, status_code= status.HTTP_201_CREATED)
 def create_reading(body: ReadingCreate,db: Session = Depends(get_db)):
