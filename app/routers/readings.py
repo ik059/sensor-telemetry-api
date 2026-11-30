@@ -46,7 +46,6 @@ def create_reading(body: ReadingCreate,db: Session = Depends(get_db)):
     db.add(reading)
     db.commit()
     db.refresh(reading)
-    print("Session: ",db)
     return reading;
 
 @router.get("", response_model=list[Reading])
@@ -70,7 +69,6 @@ def get_reading(reading_id: int, db: Session = Depends(get_db)):
 
 @router.delete("/{reading_id}", status_code= status.HTTP_204_NO_CONTENT)
 def delete_reading(reading_id: int, db: Session = Depends(get_db)):
-    print(reading_id)
     reading = db.get(ReadingModel, reading_id)
     if reading is None:
         raise HTTPException(status_code=404, detail="reading not found")
