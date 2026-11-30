@@ -72,12 +72,18 @@ def delete_reading(reading_id: int, db: Session = Depends(get_db)):
     
 
 @router.put("/{reading_id}", response_model=Reading)
-def updated_reading(body: ReadingCreate,reading_id: int):
-    for i,r in enumerate(readings):
-        if r.id == reading_id:
-            readings[i] = Reading(id=r.id, created_at= r.created_at, **body.model_dump())
-
-    raise HTTPException(status_code=404, detail="reading not found")
+def updated_reading(body: ReadingCreate,reading_id: int, db: Session = Depends(get_db)):
+    print(reading_id)
+    reading = db.get(ReadingModel, reading_id)
+    if reading is None:
+        raise HTTPException(status_code=404, detail="reading not found")
+    reading.sensor_id = body.sensor_id
+    reading.value = body.value
+    reading.unit = body.unit
+    db.commit()
+    db.refresh(reading)
+    return reading
+    
 
 
         
