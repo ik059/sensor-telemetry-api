@@ -7,6 +7,7 @@ class ReadingCreate(BaseModel):
     sensor_id: str = Field(min_length=1, max_length=50)
     value: float
     unit: Literal["bar", "°C", "rpm"] = "bar"
+    machine_id: str = Field(min_length=4, max_length=5)
 
 class Reading(ReadingCreate):
     model_config=ConfigDict(from_attributes=True)
@@ -24,3 +25,4 @@ class ReadingUpdate(BaseModel):
     sensor_id: str | None = Field(default=None, min_length=1, max_length=50)
     value: float | None = None
     unit: Literal["bar", "°C", "rpm"] | None = None
+    machine_id: str | None =  Field(default=None, min_length=4, max_length=5)

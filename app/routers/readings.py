@@ -40,7 +40,8 @@ def create_reading(body: ReadingCreate,db: Session = Depends(get_db)):
     reading = ReadingModel(
         sensor_id=body.sensor_id,
         value=body.value,
-        unit=body.unit
+        unit=body.unit,
+        machine_id=body.machine_id
     )
     db.add(reading)
     db.commit()
@@ -86,6 +87,7 @@ def update_reading(body: ReadingCreate,reading_id: int, db: Session = Depends(ge
     reading.sensor_id = body.sensor_id
     reading.value = body.value
     reading.unit = body.unit
+    reading.machine_id=body.machine_id
     db.commit()
     return reading
 
